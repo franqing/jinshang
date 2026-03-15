@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>任务清单 · 编辑/删除/清空</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="card">
+        <!-- 添加任务区域 -->
+        <div class="header">
+            <div class="add-section">
+                <input type="text" id="taskInput" placeholder="例如: 打豆豆" autofocus>
+                <button id="addTaskBtn">添加任务</button>
+            </div>
+
+            <!-- 状态标签 + 清空按钮 -->
+            <div class="status-bar">
+                <div class="filters">
+                    <button class="filter-btn active" data-filter="all">所有</button>
+                    <button class="filter-btn" data-filter="active">进行中</button>
+                    <button class="filter-btn" data-filter="completed">已完成</button>
+                </div>
+                <button class="clear-btn" id="clearAllBtn">清空</button>
+            </div>
+        </div>
+
+        <!-- 任务列表容器 -->
+        <div id="taskListContainer" class="task-list"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

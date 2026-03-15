@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>金山办公 · 官方导航</title>
+    <style>
+        /* 彻底重置所有默认样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: white;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        .header {
+            width: 100%;
+            background-color: white;
+            border: none;
+            box-shadow: 0 1px 10px rgba(0,0,0,0.05);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 50px;
+            height: 90px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        /* 左侧LOGO区域 - 只有图片 */
+        .logo {
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        /* 左侧SVG图标容器 */
+        .logo-icon {
+            width: 180px;
+            height: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-icon img {
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+        }
+
+        /* 导航菜单区域 - 绝对居中 */
+        .nav {
+            display: flex;
+            align-items: center;
+            list-style: none;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+        }
+
+        .nav-item {
+            font-size: 18px;
+            color: #000000;
+            text-decoration: none;
+            font-weight: 430;
+            line-height: 1;
+            white-space: nowrap;
+            cursor: default;
+            transition: color 0.2s;
+        }
+
+        .nav-item:hover {
+            color: #E03A3A;
+        }
+
+        .nav-sep {
+            font-size: 18px;
+            color: #999999;
+            margin: 0 16px;
+            font-weight: 400;
+            user-select: none;
+            line-height: 1;
+        }
+
+        /* 右侧用户头像区域 - 圆形 */
+        .user-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid #f0f0f0;
+            background-color: #f5f5f5;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            flex-shrink: 0;
+        }
+
+        .user-avatar:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            border-color: #E03A3A;
+        }
+
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 1200px) {
+            .container {
+                padding: 0 30px;
+            }
+            .nav-item, .nav-sep {
+                font-size: 17px;
+            }
+            .nav-sep {
+                margin: 0 14px;
+            }
+            .logo-icon {
+                width: 160px;
+            }
+        }
+
+        @media (max-width: 1000px) {
+            .container {
+                padding: 0 25px;
+                height: 80px;
+            }
+            .nav-item, .nav-sep {
+                font-size: 16px;
+            }
+            .nav-sep {
+                margin: 0 12px;
+            }
+            .user-avatar {
+                width: 42px;
+                height: 42px;
+            }
+        }
+
+        @media (max-width: 800px) {
+            .container {
+                padding: 0 20px;
+                height: auto;
+                min-height: 70px;
+                flex-wrap: wrap;
+                gap: 15px;
+                padding: 15px 20px;
+                justify-content: center;
+            }
+            .nav {
+                position: static;
+                transform: none;
+                order: 2;
+                width: 100%;
+                justify-content: center;
+            }
+            .logo {
+                order: 1;
+            }
+            .user-avatar {
+                order: 3;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <!-- 左侧: 只有图片 -->
+            <div class="logo">
+                <div class="logo-icon">
+                    <img src="1.svg" alt="金山办公">
+                </div>
+            </div>
+
+            <!-- 导航菜单: 产品 > 会员 > 企业 > 支持 > 更多 (绝对居中) -->
+            <ul class="nav">
+                <li><span class="nav-item">产品</span></li>
+                <li><span class="nav-sep">></span></li>
+                <li><span class="nav-item">会员</span></li>
+                <li><span class="nav-sep">></span></li>
+                <li><span class="nav-item">企业</span></li>
+                <li><span class="nav-sep">></span></li>
+                <li><span class="nav-item">支持</span></li>
+                <li><span class="nav-sep">></span></li>
+                <li><span class="nav-item">更多</span></li>
+            </ul>
+
+            <!-- 右侧圆形头像 (使用相同的1.svg) -->
+            <div class="user-avatar">
+                <img src="1.svg" alt="用户头像">
+            </div>
+        </div>
+    </div>
+</body>
+</html>
