@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>灵犀 AI 助手</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <main class="main-panel">
+      <header class="topbar">
+        <div class="brand brand-inline">
+          <div class="brand-mark">灵</div>
+          <div>
+            <h1>LingXi AI</h1>
+            <p>阿里云百炼 · 流式对话</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="openSettingsBtn" class="icon-btn top-btn" title="设置 API Key / 模型">⚙</button>
+          <button id="newChatBtn" class="icon-btn top-btn" title="新对话">＋</button>
+          <button id="clearChatBtn" class="icon-btn top-btn danger" title="清除全部对话">🗑</button>
+          <button id="themeToggleBtn" class="icon-btn top-btn" title="切换主题">
+            <span class="theme-icon">🌙</span>
+          </button>
+        </div>
+      </header>
+
+      <section id="heroSection" class="hero-section">
+        <div class="hero-content">
+          <div class="hero-badge">AI Office Assistant</div>
+          <h2 class="hero-title">嗨，我是 <span>灵犀</span></h2>
+          <p class="hero-subtitle">我能帮你写作、总结、解释代码、做方案，也支持图片理解、Markdown 渲染与流式回复。</p>
+
+          <div class="suggestions-grid">
+            <button class="suggestion-card" data-prompt="我是一个前端开发初学者，如何提升相关技能？">
+              <div class="suggestion-copy">
+                <h3>我是一个前端开发初学者，如何提升相关技能？</h3>
+              </div>
+              <div class="suggestion-foot">
+                <div class="suggestion-icon icon-blue">✎</div>
+              </div>
+            </button>
+            <button class="suggestion-card" data-prompt="有哪些平价又新颖的生日礼物适合送朋友？">
+              <div class="suggestion-copy">
+                <h3>有哪些平价又新颖的生日礼物适合送朋友。</h3>
+              </div>
+              <div class="suggestion-foot">
+                <div class="suggestion-icon icon-green">◔</div>
+              </div>
+            </button>
+            <button class="suggestion-card" data-prompt="准备在家里办一个大型家庭聚会，帮我计划。">
+              <div class="suggestion-copy">
+                <h3>准备在家里办一个大型家庭聚会，帮我计划。</h3>
+              </div>
+              <div class="suggestion-foot">
+                <div class="suggestion-icon icon-gold">◉</div>
+              </div>
+            </button>
+            <button class="suggestion-card" data-prompt="带小朋友去野餐，有什么好玩的活动建议吗？">
+              <div class="suggestion-copy">
+                <h3>带小朋友去野餐，有什么好玩的活动建议吗？</h3>
+              </div>
+              <div class="suggestion-foot">
+                <div class="suggestion-icon icon-violet">⌁</div>
+              </div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="chatSection" class="chat-section">
+        <div class="chat-meta">
+          <div class="status-wrap">
+            <span class="status-dot"></span>
+            <span id="statusText">就绪</span>
+          </div>
+        </div>
+        <div id="messages" class="messages"></div>
+      </section>
+
+      <div id="composerWrap" class="composer-wrap">
+        <div id="previewArea" class="preview-area hidden"></div>
+        <div class="composer-panel">
+          <div class="composer">
+            <div class="textarea-wrap">
+              <textarea id="messageInput" rows="1" placeholder="有问题尽管问我"></textarea>
+            </div>
+
+            <div class="composer-actions">
+              <label class="upload-btn" title="上传图片">
+                <input id="imageInput" type="file" accept="image/*" hidden />
+                <span>📎</span>
+              </label>
+              <button id="stopBtn" class="control-btn icon-round warning hidden" title="停止生成">◼</button>
+              <button id="sendBtn" class="control-btn icon-round primary hidden" title="发送消息">➜</button>
+            </div>
+          </div>
+          <p class="composer-note">内容由 AI 大模型生成，请仔细甄别</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="settingsModal" class="modal hidden">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3>百炼连接设置</h3>
+        <button id="closeSettingsBtn" class="icon-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          <span>API Key（本地保存）</span>
+          <input id="apiKeyInput" type="password" placeholder="请输入阿里云百炼 API Key" />
+        </label>
+        <label class="field">
+          <span>默认文本模型</span>
+          <input id="textModelInput" type="text" value="qwen-plus" />
+        </label>
+        <label class="field">
+          <span>图片理解模型</span>
+          <input id="visionModelInput" type="text" value="qwen-vl-plus" />
+        </label>
+        <label class="field">
+          <span>系统提示词</span>
+          <textarea id="systemPromptInput" rows="4">你是一个专业、清晰、友好的中文 AI 助手。回答时尽量使用 Markdown，必要时使用标题、列表、表格和代码块。</textarea>
+        </label>
+        <div class="settings-tips">
+          API Key 仅保存在浏览器本地 localStorage 中，键名固定为 <code>LINGXI_API_KEY</code>。
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="deleteApiKeyBtn" class="ghost-btn danger">清除本地 Key</button>
+        <button id="saveSettingsBtn" class="control-btn primary wide-btn">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/script.js"></script>
+</body>
+</html>
