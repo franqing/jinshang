@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SSE 应用示例</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f7fb;
+      color: #1f2937;
+    }
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    h1 {
+      margin: 0 0 20px;
+      text-align: center;
+      color: #2563eb;
+    }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 6px 20px rgba(0,0,0,.08);
+      margin-bottom: 20px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+    .title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #2563eb;
+    }
+    .desc {
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 12px;
+    }
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 14px;
+      cursor: pointer;
+      background: #2563eb;
+      color: #fff;
+    }
+    button.danger { background: #dc2626; }
+    button.secondary { background: #6b7280; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    .status {
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+    .connected { background: #dcfce7; color: #166534; }
+    .disconnected { background: #fee2e2; color: #991b1b; }
+    .connecting { background: #fef3c7; color: #92400e; }
+    .box {
+      min-height: 180px;
+      max-height: 260px;
+      overflow: auto;
+      padding: 10px;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      background: #f9fafb;
+      font-family: Consolas, monospace;
+      font-size: 14px;
+    }
+    .msg {
+      padding: 6px 8px;
+      border-bottom: 1px solid #e5e7eb;
+      animation: fade .25s ease;
+    }
+    .msg.unread { border-left: 4px solid #f59e0b; }
+    .msg.order { border-left: 4px solid #ef4444; }
+    .msg.system { border-left: 4px solid #8b5cf6; }
+    .msg.success { color: #166534; }
+    .msg.error { color: #b91c1c; }
+    @keyframes fade { from { opacity: 0; transform: translateY(-6px);} to { opacity:1; transform: translateY(0);} }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Server-Sent Events 应用示例</h1>
+
+    <div class="card">
+      <div class="title">全局登录</div>
+      <div class="desc">用于演示 Header Token 和 Cookie Token 两种 SSE 鉴权方式。默认账号：admin / 123456</div>
+      <input id="username" placeholder="用户名：admin" value="admin" />
+      <input id="password" placeholder="密码：123456" value="123456" type="password" />
+      <div class="controls">
+        <button id="loginBtn">登录</button>
+        <button id="logoutBtn" class="danger">登出</button>
+      </div>
+      <div id="loginStatus" class="status disconnected">未登录</div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="title">01 基本流程</div>
+        <div class="desc">原生 EventSource，接收默认 onmessage 消息。</div>
+        <div class="controls">
+          <button id="connect1">连接</button>
+          <button id="disconnect1" class="danger" disabled>断开</button>
+          <button id="clear1" class="secondary">清空</button>
+        </div>
+        <div id="status1" class="status disconnected">未连接</div>
+        <div id="box1" class="box"></div>
+      </div>
+
+      <div class="card">
+        <div class="title">02 命名事件</div>
+        <div class="desc">通过 event 字段区分 未读消息 / 订单更新 / 系统通知。</div>
+        <div class="controls">
+          <button id="connect2">连接</button>
+          <button id="disconnect2" class="danger" disabled>断开</button>
+          <button id="clear2" class="secondary">清空</button>
+        </div>
+        <div id="status2" class="status disconnected">未连接</div>
+        <div id="box2" class="box"></div>
+      </div>
+
+      <div class="card">
+        <div class="title">03 Header 携带 Token</div>
+        <div class="desc">原生 EventSource 不支持自定义 header，这里用 fetch + ReadableStream 模拟 SSE。</div>
+        <div class="controls">
+          <button id="connect3">连接</button>
+          <button id="disconnect3" class="danger" disabled>断开</button>
+          <button id="clear3" class="secondary">清空</button>
+        </div>
+        <div id="status3" class="status disconnected">未连接</div>
+        <div id="box3" class="box"></div>
+      </div>
+
+      <div class="card">
+        <div class="title">04 Cookie 携带 Token</div>
+        <div class="desc">原生 EventSource + withCredentials，浏览器自动携带 cookie。</div>
+        <div class="controls">
+          <button id="connect4">连接</button>
+          <button id="disconnect4" class="danger" disabled>断开</button>
+          <button id="clear4" class="secondary">清空</button>
+        </div>
+        <div id="status4" class="status disconnected">未连接</div>
+        <div id="box4" class="box"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 将第 158 行左右的 API_BASE 改为：
+    const API_BASE = 'http://localhost:3000';  // 使用 localhost 而不是 127.0.0.1
+    const refs = { es1: null, es2: null, es4: null, fetch3: null };
+
+    function log(boxId, text, cls = '') {
+      const box = document.getElementById(boxId);
+      const div = document.createElement('div');
+      div.className = `msg ${cls}`.trim();
+      div.textContent = `[${new Date().toLocaleTimeString()}] ${text}`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function setStatus(id, state, text) {
+      const el = document.getElementById(`status${id}`);
+      el.className = `status ${state}`;
+      el.textContent = text;
+      document.getElementById(`connect${id}`).disabled = state === 'connected' || state === 'connecting';
+      document.getElementById(`disconnect${id}`).disabled = state !== 'connected';
+    }
+
+    function clearBox(id) {
+      document.getElementById(`box${id}`).innerHTML = '';
+    }
+
+    async function login() {
+      try {
+        const res = await fetch(`${API_BASE}/api/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            username: document.getElementById('username').value,
+            password: document.getElementById('password').value,
+          })
+        });
+        const data = await res.json();
+        const el = document.getElementById('loginStatus');
+        if (!res.ok || !data.success) {
+          el.className = 'status disconnected';
+          el.textContent = `登录失败：${data.message || '未知错误'}`;
+          return;
+        }
+        localStorage.setItem('token', data.token);
+        el.className = 'status connected';
+        el.textContent = `登录成功，token 已保存到 localStorage 和 cookie`;
+      } catch (err) {
+        document.getElementById('loginStatus').className = 'status disconnected';
+        document.getElementById('loginStatus').textContent = `登录异常：${err.message}`;
+      }
+    }
+
+    async function logout() {
+      await fetch(`${API_BASE}/api/logout`, { method: 'POST', credentials: 'include' });
+      localStorage.removeItem('token');
+      document.getElementById('loginStatus').className = 'status disconnected';
+      document.getElementById('loginStatus').textContent = '已登出';
+    }
+
+    function connectDemo1() {
+      refs.es1?.close();
+      setStatus(1, 'connecting', '连接中...');
+      const es = new EventSource(`${API_BASE}/api/sse`);
+      es.onopen = () => { setStatus(1, 'connected', '已连接'); log('box1', '连接成功', 'success'); };
+      es.onmessage = (e) => log('box1', `收到消息：${e.data}`);
+      es.onerror = () => { log('box1', '连接异常或已关闭', 'error'); es.close(); setStatus(1, 'disconnected', '未连接'); };
+      refs.es1 = es;
+    }
+
+    function disconnectDemo1() {
+      refs.es1?.close();
+      refs.es1 = null;
+      setStatus(1, 'disconnected', '未连接');
+      log('box1', '已手动断开');
+    }
+
+    function connectDemo2() {
+      refs.es2?.close();
+      setStatus(2, 'connecting', '连接中...');
+      const es = new EventSource(`${API_BASE}/api/sse/named`);
+      es.onopen = () => { setStatus(2, 'connected', '已连接'); log('box2', '连接成功', 'success'); };
+      es.addEventListener('未读消息', (e) => log('box2', `未读消息：${e.data}`, 'unread'));
+      es.addEventListener('订单更新', (e) => log('box2', `订单更新：${e.data}`, 'order'));
+      es.addEventListener('系统通知', (e) => log('box2', `系统通知：${e.data}`, 'system'));
+      es.addEventListener('complete', (e) => log('box2', `结束：${e.data}`, 'success'));
+      es.onerror = () => { log('box2', '连接异常或已关闭', 'error'); es.close(); setStatus(2, 'disconnected', '未连接'); };
+      refs.es2 = es;
+    }
+
+    function disconnectDemo2() {
+      refs.es2?.close();
+      refs.es2 = null;
+      setStatus(2, 'disconnected', '未连接');
+      log('box2', '已手动断开');
+    }
+
+    class FetchSSE {
+      constructor(url, options) {
+        this.url = url;
+        this.options = options;
+        this.controller = new AbortController();
+        this.running = false;
+      }
+
+      async start(onOpen, onData, onError) {
+        try {
+          this.running = true;
+          const res = await fetch(this.url, {
+            ...this.options,
+            signal: this.controller.signal,
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          onOpen?.();
+
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = '';
+
+          while (this.running) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+
+            const chunks = buffer.split('\n\n');
+            buffer = chunks.pop() || '';
+
+            for (const chunk of chunks) {
+              const lines = chunk.split('\n');
+              let eventName = 'message';
+              let data = '';
+              for (const line of lines) {
+                if (line.startsWith('event:')) eventName = line.slice(6).trim();
+                if (line.startsWith('data:')) data += line.slice(5).trim();
+              }
+              if (data) onData?.({ event: eventName, data });
+            }
+          }
+        } catch (err) {
+          if (err.name !== 'AbortError') onError?.(err);
+        }
+      }
+
+      close() {
+        this.running = false;
+        this.controller.abort();
+      }
+    }
+
+    function connectDemo3() {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        log('box3', '请先登录，再测试 Header Token', 'error');
+        return;
+      }
+      refs.fetch3?.close();
+      setStatus(3, 'connecting', '连接中...');
+      const client = new FetchSSE(`${API_BASE}/api/sse/auth`, {
+        method: 'GET',
+        headers: {
+          token,
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      client.start(
+        () => { setStatus(3, 'connected', '已连接'); log('box3', '连接成功', 'success'); },
+        (payload) => log('box3', `${payload.event}：${payload.data}`),
+        (err) => { setStatus(3, 'disconnected', '未连接'); log('box3', `连接失败：${err.message}`, 'error'); }
+      );
+      refs.fetch3 = client;
+    }
+
+    function disconnectDemo3() {
+      refs.fetch3?.close();
+      refs.fetch3 = null;
+      setStatus(3, 'disconnected', '未连接');
+      log('box3', '已手动断开');
+    }
+
+    function connectDemo4() {
+      refs.es4?.close();
+      setStatus(4, 'connecting', '连接中...');
+      const es = new EventSource(`${API_BASE}/api/sse/auth`, { withCredentials: true });
+      es.onopen = () => { setStatus(4, 'connected', '已连接'); log('box4', '连接成功', 'success'); };
+      es.addEventListener('connected', (e) => log('box4', `connected：${e.data}`, 'success'));
+      es.addEventListener('complete', (e) => log('box4', `complete：${e.data}`, 'success'));
+      es.onmessage = (e) => log('box4', `message：${e.data}`);
+      es.onerror = () => { log('box4', '连接异常或未登录', 'error'); es.close(); setStatus(4, 'disconnected', '未连接'); };
+      refs.es4 = es;
+    }
+
+    function disconnectDemo4() {
+      refs.es4?.close();
+      refs.es4 = null;
+      setStatus(4, 'disconnected', '未连接');
+      log('box4', '已手动断开');
+    }
+
+    document.getElementById('loginBtn').onclick = login;
+    document.getElementById('logoutBtn').onclick = logout;
+    document.getElementById('connect1').onclick = connectDemo1;
+    document.getElementById('disconnect1').onclick = disconnectDemo1;
+    document.getElementById('clear1').onclick = () => clearBox(1);
+    document.getElementById('connect2').onclick = connectDemo2;
+    document.getElementById('disconnect2').onclick = disconnectDemo2;
+    document.getElementById('clear2').onclick = () => clearBox(2);
+    document.getElementById('connect3').onclick = connectDemo3;
+    document.getElementById('disconnect3').onclick = disconnectDemo3;
+    document.getElementById('clear3').onclick = () => clearBox(3);
+    document.getElementById('connect4').onclick = connectDemo4;
+    document.getElementById('disconnect4').onclick = disconnectDemo4;
+    document.getElementById('clear4').onclick = () => clearBox(4);
+  </script>
+</body>
+</html>
