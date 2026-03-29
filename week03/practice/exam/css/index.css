@@ -1,0 +1,251 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Microsoft Yahei", sans-serif;
+}
+
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background-color: #f5f5f5;
+}
+
+/* 通用卡片样式 */
+.card {
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    padding: 20px;
+    width: 600px;
+    max-width: 90%;
+}
+
+/* 开始考试页面 */
+.start-page {
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.start-btn {
+    padding: 15px 40px;
+    font-size: 24px;
+    color: #409eff;
+    background: #fff;
+    border: 2px solid #409eff;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.start-btn:hover {
+    background: #409eff;
+    color: #fff;
+}
+
+/* 考试须知页面 */
+.rules-page {
+    display: none;
+}
+
+.rules-page h2 {
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+}
+
+.rules-list {
+    list-style: decimal;
+    padding-left: 20px;
+    margin-bottom: 30px;
+    line-height: 2;
+}
+
+.rules-list li span {
+    color: #409eff;
+    font-weight: bold;
+}
+
+.btn-group {
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+}
+
+.btn {
+    padding: 8px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    border: 1px solid #409eff;
+    transition: all 0.2s;
+}
+
+.exit-btn {
+    color: #409eff;
+    background: #fff;
+}
+
+.continue-btn {
+    color: #fff;
+    background: #409eff;
+    border-color: #409eff;
+}
+
+.exit-btn:hover {
+    background: #f0f7ff;
+}
+
+.continue-btn:hover {
+    background: #337ecc;
+}
+
+/* 答题页面 */
+.exam-page {
+    display: none;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #409eff;
+}
+
+.header h2 {
+    font-size: 20px;
+}
+
+.timer {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.timer-text {
+    color: #409eff;
+    font-size: 16px;
+}
+
+.timer-num {
+    background: #333;
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 16px;
+    min-width: 40px;
+    text-align: center;
+}
+
+.question {
+    font-size: 22px;
+    margin-bottom: 25px;
+    line-height: 1.5;
+}
+
+.options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 30px;
+}
+
+.option {
+    padding: 12px 15px;
+    border: 1px solid #dcdfe6;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.2s;
+}
+
+.option:hover {
+    border-color: #409eff;
+}
+
+.option.correct {
+    background: #e1f3d8;
+    border-color: #67c23a;
+    color: #396;
+}
+
+.option.wrong {
+    background: #fef0f0;
+    border-color: #f56c6c;
+    color: #f56c6c;
+}
+
+.option-icon {
+    font-size: 20px;
+    display: none;
+}
+
+.correct .option-icon {
+    display: inline;
+    color: #67c23a;
+}
+
+.wrong .option-icon {
+    display: inline;
+    color: #f56c6c;
+}
+
+.footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.progress {
+    font-size: 16px;
+    color: #666;
+}
+
+.next-btn {
+    padding: 8px 20px;
+    background: #409eff;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.next-btn:hover {
+    background: #337ecc;
+}
+
+.next-btn:disabled {
+    background: #a0cfff;
+    cursor: not-allowed;
+}
+
+/* 考试完成页面 */
+.result-page {
+    display: none;
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.crown-icon {
+    font-size: 60px;
+    color: #409eff;
+    margin-bottom: 20px;
+}
+
+.result-title {
+    font-size: 24px;
+    margin-bottom: 15px;
+}
+
+.result-score {
+    font-size: 20px;
+    margin-bottom: 30px;
+}

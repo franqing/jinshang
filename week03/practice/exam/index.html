@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>考试小应用</title>
+    <!-- 引入外部CSS文件 -->
+    <link rel="stylesheet" href="css/index.css">
+</head>
+<body>
+    <!-- 开始考试页面 -->
+    <div class="card start-page" id="startPage">
+        <button class="start-btn" id="startBtn">开始考试</button>
+    </div>
+
+    <!-- 考试须知页面 -->
+    <div class="card rules-page" id="rulesPage">
+        <h2>考试须知</h2>
+        <ul class="rules-list">
+            <li>每一个题目有 <span>15秒</span> 的答题时间。</li>
+            <li>一旦选择了答案，则无法取消/修改。</li>
+            <li>一旦倒计时结束，则不能选择关于本题的任何选项。</li>
+            <li>诚信考试，禁止抄袭。</li>
+        </ul>
+        <div class="btn-group">
+            <button class="btn exit-btn" id="exitBtn1">退出考试</button>
+            <button class="btn continue-btn" id="continueBtn">继续考试</button>
+        </div>
+    </div>
+
+    <!-- 答题页面 -->
+    <div class="card exam-page" id="examPage">
+        <div class="header">
+            <h2>考试小应用</h2>
+            <div class="timer">
+                <span class="timer-text">剩余时间</span>
+                <span class="timer-num" id="timerNum">15</span>
+            </div>
+        </div>
+        <div class="question" id="questionText"></div>
+        <div class="options" id="optionsContainer"></div>
+        <div class="footer">
+            <div class="progress" id="progressText">进度：1 / 5</div>
+            <button class="next-btn" id="nextBtn" disabled>下一题</button>
+        </div>
+    </div>
+
+    <!-- 考试完成页面 -->
+    <div class="card result-page" id="resultPage">
+        <div class="crown-icon">👑</div>
+        <div class="result-title">您已完成考试！</div>
+        <div class="result-score" id="scoreText">恭喜！🎉，你得了 4分，共 5分。</div>
+        <div class="btn-group" style="justify-content: center;">
+            <button class="btn continue-btn" id="restartBtn">重新考试</button>
+            <button class="btn exit-btn" id="exitBtn2">退出考试</button>
+        </div>
+    </div>
+
+    <!-- 引入外部JS文件 -->
+    <script src="js/index.js"></script>
+</body>
+</html>
