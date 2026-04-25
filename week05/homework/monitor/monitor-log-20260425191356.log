@@ -1,0 +1,19 @@
+Health Check Report
+Total targets: 9
+Success rate: 66.67%
+Response time - Min: 15.2914ms, Avg: 958.209811ms, Max: 6.626294s
+Slowest service: 慢速响应模拟 (6.626294s)
+
+Detailed Results:
+MySQL服务: SUCCESS (15.2914ms)
+本身SSH: FAILED (15.2914ms)
+  Error: dial tcp [::1]:22: connectex: No connection could be made because the target machine actively refused it.
+网易首页: FAILED (85.4444ms)
+  Error: Expected response not matched
+B站 API: SUCCESS (141.0336ms)
+无效服务: FAILED (153.0841ms)
+  Error: Get "https://not-exist-domain-123.com": dial tcp: lookup not-exist-domain-123.com: no such host
+百度搜索: SUCCESS (155.2234ms)
+GitHub: SUCCESS (533.9182ms)
+Raw 文本文件: SUCCESS (898.3078ms)
+慢速响应模拟: SUCCESS (6.626294s)

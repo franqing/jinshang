@@ -1,0 +1,45 @@
+[
+  {
+    "name": "百度搜索",
+    "url": "https://www.baidu.com",
+    "expected": "200 OK"
+  },
+  {
+    "name": "网易首页",
+    "url": "https://www.163.com",
+    "expected": "200 OK"
+  },
+  {
+    "name": "GitHub",
+    "url": "https://github.com",
+    "expected": "200 OK"
+  },
+  {
+    "name": "MySQL服务",
+    "addr": "localhost:3306",
+    "expected": "Connected"
+  },
+  {
+    "name": "本身SSH",
+    "addr": "localhost:22",
+    "expected": "Connected"
+  },
+  {
+    "name": "无效服务",
+    "url": "https://not-exist-domain-123.com"
+  },
+  {
+    "name": "B站 API",
+    "url": "https://api.bilibili.com/x/web-interface/nav",
+    "expected": "200 OK"
+  },
+  {
+    "name": "Raw 文本文件",
+    "url": "https://raw.githubusercontent.com/gfwlist/gfwlist/master/gfwlist.txt",
+    "expected": "Contains \"Go\""
+  },
+  {
+    "name": "慢速响应模拟",
+    "url": "https://httpbin.org/delay/5"
+  }
+]

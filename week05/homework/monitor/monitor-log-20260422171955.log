@@ -1,0 +1,21 @@
+Health Check Report
+Total targets: 9
+Success rate: 44.44%
+Response time - Min: 27.9204ms, Avg: 845.160311ms, Max: 3.0003904s
+Slowest service: Raw 文本文件 (3.0003904s)
+
+Detailed Results:
+MySQL服务: SUCCESS (27.9204ms)
+本身SSH: FAILED (27.9204ms)
+  Error: dial tcp [::1]:22: connectex: No connection could be made because the target machine actively refused it.
+无效服务: FAILED (34.5472ms)
+  Error: Get "https://not-exist-domain-123.com": dial tcp: lookup not-exist-domain-123.com: no such host
+网易首页: FAILED (288.5461ms)
+  Error: Expected response not matched
+B站 API: SUCCESS (342.0503ms)
+百度搜索: SUCCESS (376.2312ms)
+GitHub: SUCCESS (508.4838ms)
+Raw 文本文件: FAILED (3.0003904s)
+  Error: Get "https://raw.githubusercontent.com/gfwlist/gfwlist/master/gfwlist.txt": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+慢速响应模拟: FAILED (3.000353s)
+  Error: Get "https://httpbin.org/delay/5": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
