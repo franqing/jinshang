@@ -36,7 +36,7 @@ func main() {
 	verbose := flag.Bool("v", false, "Verbose mode")
 	flag.Parse()
 
-	// Read config
+	//配置读取--JSON配置文件
 	file, err := os.Open(*configPath)
 	if err != nil {
 		log.Fatal(err)
@@ -48,13 +48,13 @@ func main() {
 		log.Fatal(err)
 	}
 
-	// Channel for results
+	//结果通道
 	results := make(chan Result, len(targets))
 
-	// Wait group
+	//并发探测引擎（goroutine + channel）
 	var wg sync.WaitGroup
 
-	// Start probes
+	//探测逻辑
 	for _, target := range targets {
 		wg.Add(1)
 		go func(t Target) {
@@ -63,24 +63,24 @@ func main() {
 		}(target)
 	}
 
-	// Close channel after all done
+	//等待所有探测完成后关闭结果通道
 	go func() {
 		wg.Wait()
 		close(results)
 	}()
 
-	// Collect results
+	//收集结果
 	var allResults []Result
 	for result := range results {
 		allResults = append(allResults, result)
 	}
 
-	// Generate report
+	//报告生成
 	generateReport(allResults)
 }
 
 func probe(target Target, timeout int, verbose bool, results chan<- Result) {
-	// Sleep for 1 second as per requirement
+	//初始延迟，避免同时发起大量请求
 	time.Sleep(1 * time.Second)
 
 	start := time.Now()
@@ -190,7 +190,7 @@ func generateReport(results []Result) {
 
 	successRate := float64(successCount) / float64(total) * 100
 
-	// Calculate min, max, avg
+	//统计响应时间
 	var min, max, sum time.Duration
 	if len(times) > 0 {
 		min = times[0]
@@ -207,7 +207,7 @@ func generateReport(results []Result) {
 	}
 	avg := sum / time.Duration(len(times))
 
-	// Generate log file
+	//生成报告文件
 	now := time.Now().Format("20060102150405")
 	filename := fmt.Sprintf("monitor-log-%s.log", now)
 	file, err := os.Create(filename)
