@@ -1,0 +1,4 @@
+﻿Go is an open source programming language.
+Go makes it easy to build simple and reliable software.
+Go is a fast and statically typed language.
+The Go programming language is often used for cloud computing.
