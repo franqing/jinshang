@@ -1,0 +1,22 @@
+# 本地 MySQL 数据（持久化）
+mysql-data/*
+!mysql-data/.gitkeep
+
+# 本地上传目录（挂载）
+upload-files/*
+!upload-files/.gitkeep
+
+# Go
+backend/server
+backend/server.exe
+backend/uploads/
+
+# 前端 / 构建产物
+frontend/node_modules/
+
+# IDE / OS
+.idea/
+.vscode/
+*.log
+.DS_Store
+Thumbs.db

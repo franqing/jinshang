@@ -1,0 +1,6 @@
+README.md
+*.md
+.git
+.gitignore
+server.exe
+server

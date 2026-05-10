@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>文件上传共享平台</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <h1>简易文件共享</h1>
+      <p class="muted">Docker 课堂练习 · 上传 / 列表 / 删除 · 联调 <code>/api/file/*</code></p>
+    </header>
+
+    <section class="card">
+      <h2>上传文件</h2>
+      <div class="row">
+        <input type="file" id="fileInput" />
+        <button type="button" id="btnUpload">上传</button>
+      </div>
+      <p id="uploadMsg" class="msg"></p>
+    </section>
+
+    <section class="card">
+      <div class="toolbar">
+        <h2>已上传文件</h2>
+        <button type="button" id="btnRefresh" class="ghost">刷新列表</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>文件名</th>
+              <th>大小</th>
+              <th>类型</th>
+              <th>上传时间</th>
+              <th>访问</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <p id="listMsg" class="msg"></p>
+    </section>
+  </main>
+
+  <script>
+    const uploadMsg = document.getElementById('uploadMsg');
+    const listMsg = document.getElementById('listMsg');
+    const tbody = document.getElementById('tbody');
+
+    function fmtSize(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / 1024 / 1024).toFixed(2) + ' MB';
+    }
+
+    function fmtTime(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      return isNaN(d.getTime()) ? iso : d.toLocaleString();
+    }
+
+    async function uploadFile() {
+      uploadMsg.textContent = '';
+      const input = document.getElementById('fileInput');
+      if (!input.files || !input.files[0]) {
+        uploadMsg.textContent = '请先选择文件';
+        return;
+      }
+      const fd = new FormData();
+      fd.append('file', input.files[0]);
+      try {
+        const res = await fetch('/api/file/upload', { method: 'POST', body: fd });
+        const json = await res.json();
+        if (!json.success) {
+          uploadMsg.textContent = json.message || '上传失败';
+          return;
+        }
+        uploadMsg.textContent =
+          '上传成功：' +
+          (json.data && json.data.fileName ? json.data.fileName : '') +
+          (json.data && json.data.accessURL ? ' · 访问 ' + json.data.accessURL : '');
+        input.value = '';
+        await loadList();
+      } catch (e) {
+        uploadMsg.textContent = '请求异常：' + e;
+      }
+    }
+
+    async function loadList() {
+      listMsg.textContent = '';
+      tbody.innerHTML = '';
+      try {
+        const res = await fetch('/api/file/list');
+        const json = await res.json();
+        if (!json.success) {
+          listMsg.textContent = json.message || '加载失败';
+          return;
+        }
+        const rows = json.data || [];
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="muted center">暂无文件</td></tr>';
+          return;
+        }
+        for (const item of rows) {
+          const tr = document.createElement('tr');
+          const link = item.accessURL
+            ? '<a href="' + item.accessURL + '" target="_blank" rel="noopener">打开</a>'
+            : '';
+          tr.innerHTML =
+            '<td>' +
+            item.id +
+            '</td>' +
+            '<td class="name" title="' +
+            (item.fileName || '') +
+            '">' +
+            (item.fileName || '') +
+            '</td>' +
+            '<td>' +
+            fmtSize(item.fileSize || 0) +
+            '</td>' +
+            '<td class="muted">' +
+            (item.fileType || '') +
+            '</td>' +
+            '<td>' +
+            fmtTime(item.uploadTime) +
+            '</td>' +
+            '<td>' +
+            link +
+            '</td>' +
+            '<td><button type="button" class="danger" data-id="' +
+            item.id +
+            '">删除</button></td>';
+          tbody.appendChild(tr);
+        }
+        tbody.querySelectorAll('button.danger').forEach((btn) => {
+          btn.addEventListener('click', () => deleteFile(Number(btn.getAttribute('data-id'))));
+        });
+      } catch (e) {
+        listMsg.textContent = '请求异常：' + e;
+      }
+    }
+
+    async function deleteFile(id) {
+      if (!id || !confirm('确认删除 ID=' + id + ' ?')) return;
+      listMsg.textContent = '';
+      try {
+        const res = await fetch('/api/file/delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id }),
+        });
+        const json = await res.json();
+        listMsg.textContent = json.message || (json.success ? '已删除' : '删除失败');
+        await loadList();
+      } catch (e) {
+        listMsg.textContent = '请求异常：' + e;
+      }
+    }
+
+    document.getElementById('btnUpload').addEventListener('click', uploadFile);
+    document.getElementById('btnRefresh').addEventListener('click', loadList);
+    loadList();
+  </script>
+</body>
+</html>

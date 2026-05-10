@@ -1,0 +1,5 @@
+.git
+.gitignore
+mysql-data
+upload-files
+**/*.md
