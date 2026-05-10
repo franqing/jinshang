@@ -1,0 +1,68 @@
+:root {
+  --text: #5c5568;
+  --text-h: #0f0d14;
+  --bg: #faf9fc;
+  --border: #e2e0e8;
+  --code-bg: #efeef5;
+  --accent: #6d4bd6;
+  --accent-bg: rgba(109, 75, 214, 0.1);
+  --accent-border: rgba(109, 75, 214, 0.45);
+
+  --sans: system-ui, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei',
+    sans-serif;
+  --mono: ui-monospace, Consolas, monospace;
+
+  font: 16px/1.5 var(--sans);
+  color: var(--text);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #b4afc4;
+    --text-h: #f4f3f8;
+    --bg: #121318;
+    --border: #2a2c36;
+    --code-bg: #1c1d24;
+    --accent: #a48bfa;
+    --accent-bg: rgba(164, 139, 250, 0.12);
+    --accent-border: rgba(164, 139, 250, 0.45);
+  }
+
+  .btn.primary {
+    color: #121318;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+#root {
+  min-height: 100svh;
+}
+
+h1,
+h2 {
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 0.9em;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--code-bg);
+  color: var(--text-h);
+}
