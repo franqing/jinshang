@@ -1,0 +1,14 @@
+# Binaries & IDE
+*.exe
+*.test
+*.out
+.idea/
+.vscode/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Local env overrides（如需本地密钥请不要提交真实文件到公开仓库）
+.env.local
+.env

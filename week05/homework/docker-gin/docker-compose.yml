@@ -1,0 +1,67 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: wordbook-mysql
+    environment:
+      MYSQL_DATABASE: wordbook
+      MYSQL_USER: wordbook
+      MYSQL_PASSWORD: wordbook123
+      MYSQL_ROOT_PASSWORD: rootpass123
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./docs/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - wordbook-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-prootpass123"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 20s
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: wordbook-backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      TZ: Asia/Shanghai
+      PORT: "8080"
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_USER: wordbook
+      DB_PASSWORD: wordbook123
+      DB_NAME: wordbook
+      JWT_SECRET: ${JWT_SECRET:-please-change-jwt-secret-in-production}
+      JWT_EXPIRE_HOURS: "72"
+      AI_TIMEOUT_SECONDS: "60"
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_BASE_URL: https://api.deepseek.com
+      DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY:-}
+      DASHSCOPE_BASE_URL: https://dashscope.aliyuncs.com/compatible-mode/v1
+    networks:
+      - wordbook-net
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: wordbook-frontend
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+    networks:
+      - wordbook-net
+    restart: unless-stopped
+
+networks:
+  wordbook-net:
+    driver: bridge
+
+volumes:
+  db_data:
