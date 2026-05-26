@@ -1,0 +1,5 @@
+# 含 JWT 密钥，禁止提交
+configs/config.yaml
+*.log
+/server
+/server.exe

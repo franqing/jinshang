@@ -1,0 +1,14 @@
+# 顶层 .gitignore：密钥相关绝不提交
+**/configs/config.yaml
+**/node_modules/
+**/dist/
+*.log
+*.exe
+
+# IDE
+.vscode/
+.idea/
+
+# 系统
+.DS_Store
+Thumbs.db

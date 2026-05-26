@@ -1,0 +1,251 @@
+syntax = "proto3";
+
+package recruit;
+
+option go_package = "logic-grpc-service/pkg/pb;pb";
+
+// ===================== 通用结构 =====================
+message Empty {}
+
+message UserInfo {
+  int64 id = 1;
+  string username = 2;
+  string role = 3; // hr / candidate
+  int64 created_at = 4;
+}
+
+// ===================== Auth 服务 =====================
+message RegisterRequest {
+  string username = 1;
+  string password = 2;
+  string role = 3; // hr / candidate
+}
+
+message LoginRequest {
+  string username = 1;
+  string password = 2;
+}
+
+message AuthResponse {
+  UserInfo user = 1;
+}
+
+// ===================== Job 服务 =====================
+message Job {
+  int64 id = 1;
+  int64 hr_id = 2;
+  string hr_username = 3;
+  string title = 4;
+  string description = 5;
+  string requirements = 6;
+  string salary = 7;
+  string location = 8;
+  string status = 9; // active / offline
+  int64 created_at = 10;
+  int64 updated_at = 11;
+  int64 application_count = 12;
+}
+
+message CreateJobRequest {
+  int64 hr_id = 1;
+  string title = 2;
+  string description = 3;
+  string requirements = 4;
+  string salary = 5;
+  string location = 6;
+}
+
+message UpdateJobRequest {
+  int64 job_id = 1;
+  int64 hr_id = 2;
+  string title = 3;
+  string description = 4;
+  string requirements = 5;
+  string salary = 6;
+  string location = 7;
+  string status = 8;
+}
+
+message JobIDRequest {
+  int64 job_id = 1;
+  int64 hr_id = 2; // 校验归属
+}
+
+message ListJobsRequest {
+  int32 page = 1;
+  int32 page_size = 2;
+  string keyword = 3;
+  int64 hr_id = 4; // 0 表示全平台公开列表（仅 active）
+  bool only_active = 5;
+}
+
+message ListJobsResponse {
+  repeated Job jobs = 1;
+  int64 total = 2;
+}
+
+message JobResponse {
+  Job job = 1;
+}
+
+// ===================== Candidate 档案 =====================
+message CandidateProfile {
+  int64 user_id = 1;
+  string name = 2;
+  string phone = 3;
+  string education = 4;
+  string school = 5;
+  string experience = 6;
+  string skills = 7;
+  string resume_url = 8;       // OSS object key
+  string resume_filename = 9;
+  int64 resume_uploaded_at = 10;
+}
+
+message UpdateProfileRequest {
+  int64 user_id = 1;
+  string name = 2;
+  string phone = 3;
+  string education = 4;
+  string school = 5;
+  string experience = 6;
+  string skills = 7;
+}
+
+message ProfileRequest {
+  int64 user_id = 1;
+}
+
+message ProfileResponse {
+  CandidateProfile profile = 1;
+}
+
+// ===================== 简历 OSS =====================
+message ResumeUploadURLRequest {
+  int64 user_id = 1;
+  string filename = 2; // 原始文件名，用于扩展名校验
+  string content_type = 3;
+}
+
+message ResumeUploadURLResponse {
+  string upload_url = 1; // PUT 签名 URL
+  string object_key = 2; // OSS Key
+  string method = 3;     // PUT
+  int64 expires_at = 4;
+}
+
+message ResumeConfirmRequest {
+  int64 user_id = 1;
+  string object_key = 2;
+  string filename = 3;
+}
+
+message ResumeDownloadURLRequest {
+  int64 user_id = 1;        // 申请下载者
+  int64 candidate_id = 2;   // 目标候选人
+  string viewer_role = 3;   // hr / candidate（只有 hr 可看他人）
+}
+
+message ResumeDownloadURLResponse {
+  string download_url = 1; // GET 签名 URL
+  int64 expires_at = 2;
+}
+
+// ===================== Application 投递 =====================
+message ApplyRequest {
+  int64 candidate_id = 1;
+  int64 job_id = 2;
+}
+
+message Application {
+  int64 id = 1;
+  int64 job_id = 2;
+  string job_title = 3;
+  int64 candidate_id = 4;
+  string candidate_name = 5;
+  string candidate_phone = 6;
+  string candidate_education = 7;
+  string candidate_school = 8;
+  string candidate_skills = 9;
+  string resume_object_key = 10;
+  string resume_filename = 11;
+  int64 applied_at = 12;
+}
+
+message ListApplicationsRequest {
+  int64 hr_id = 1;        // 调用者必须是 HR
+  int64 job_id = 2;       // 0 表示该 HR 全部岗位
+  int32 page = 3;
+  int32 page_size = 4;
+}
+
+message ListApplicationsResponse {
+  repeated Application applications = 1;
+  int64 total = 2;
+}
+
+message MyApplicationsRequest {
+  int64 candidate_id = 1;
+}
+
+// ===================== AI Chat =====================
+message ChatRequest {
+  int64 hr_id = 1;
+  string question = 2;
+}
+
+message ChatMessage {
+  int64 id = 1;
+  int64 hr_id = 2;
+  string role = 3; // user / assistant
+  string content = 4;
+  int64 created_at = 5;
+}
+
+message ChatResponse {
+  ChatMessage user_message = 1;
+  ChatMessage assistant_message = 2;
+}
+
+message ChatHistoryRequest {
+  int64 hr_id = 1;
+  int32 limit = 2;
+}
+
+message ChatHistoryResponse {
+  repeated ChatMessage messages = 1;
+}
+
+// ===================== 服务定义 =====================
+service AuthService {
+  rpc Register(RegisterRequest) returns (AuthResponse);
+  rpc Login(LoginRequest) returns (AuthResponse);
+  rpc GetUser(ProfileRequest) returns (AuthResponse);
+}
+
+service JobService {
+  rpc CreateJob(CreateJobRequest) returns (JobResponse);
+  rpc UpdateJob(UpdateJobRequest) returns (JobResponse);
+  rpc DeleteJob(JobIDRequest) returns (Empty);
+  rpc GetJob(JobIDRequest) returns (JobResponse);
+  rpc ListJobs(ListJobsRequest) returns (ListJobsResponse);
+}
+
+service CandidateService {
+  rpc UpdateProfile(UpdateProfileRequest) returns (ProfileResponse);
+  rpc GetProfile(ProfileRequest) returns (ProfileResponse);
+  rpc GetResumeUploadURL(ResumeUploadURLRequest) returns (ResumeUploadURLResponse);
+  rpc ConfirmResume(ResumeConfirmRequest) returns (ProfileResponse);
+  rpc GetResumeDownloadURL(ResumeDownloadURLRequest) returns (ResumeDownloadURLResponse);
+}
+
+service ApplicationService {
+  rpc Apply(ApplyRequest) returns (Empty);
+  rpc ListApplications(ListApplicationsRequest) returns (ListApplicationsResponse);
+  rpc MyApplications(MyApplicationsRequest) returns (ListApplicationsResponse);
+}
+
+service ChatService {
+  rpc Chat(ChatRequest) returns (ChatResponse);
+  rpc History(ChatHistoryRequest) returns (ChatHistoryResponse);
+}

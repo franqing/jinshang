@@ -1,0 +1,5 @@
+# 配置含敏感 OSS/AI 密钥，禁止提交
+configs/config.yaml
+*.log
+/server
+/server.exe
